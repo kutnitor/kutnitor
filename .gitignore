@@ -1,0 +1,15 @@
+#private files
+firebase-service-account.json
+.env
+
+#NPM related files
+node_modules
+package-lock.json
+
+# Build output
+dist
+build
+
+# IDE files
+.idea
+.vscode

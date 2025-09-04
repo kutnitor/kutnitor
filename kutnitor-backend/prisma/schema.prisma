@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model articleTags {
+  article_id String   @db.Char(36)
+  tag_id     String   @db.Char(36)
+  articles   articles @relation(fields: [article_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "articleTags_ibfk_1")
+  tags       tags     @relation(fields: [tag_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "articleTags_ibfk_2")
+
+  @@id([article_id, tag_id])
+  @@index([tag_id], map: "tag_id")
+}
+
+model articles {
+  id                 String        @id @db.Char(36)
+  title              String        @db.VarChar(512)
+  body               String?       @db.Text
+  link               String        @db.Text
+  pubDate            DateTime      @db.DateTime(0)
+  gradeType_id       String        @db.Char(36)
+  newspaper_id       String        @db.Char(36)
+  country_id         String        @db.Char(2)
+  moderator          String?       @db.VarChar(255)
+  gradeDate          DateTime?     @db.Date
+  image_link         String?       @db.Text
+  original_language  String?       @db.VarChar(50)
+  translated_article String?       @db.Text
+  translated_title   String?       @db.VarChar(255)
+  articleTags        articleTags[]
+  gradeTypes         gradeTypes    @relation(fields: [gradeType_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "articles_ibfk_1")
+  newspapers         newspapers    @relation(fields: [newspaper_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "articles_ibfk_2")
+  countries          countries     @relation(fields: [country_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "articles_ibfk_3")
+
+  @@index([country_id], map: "country_id")
+  @@index([gradeType_id], map: "gradeType_id")
+  @@index([newspaper_id], map: "newspaper_id")
+}
+
+model countries {
+  id             String       @id @db.Char(2)
+  name           String       @db.VarChar(255)
+  flag_logo      String?      @db.VarChar(255)
+  unsc           Boolean?
+  qsd            Boolean?
+  five_eyes      Boolean?
+  eco_rank       Int?
+  diasporic_rank Int?
+  border_dispute Boolean?
+  brics          Boolean?
+  import_rank    Int?
+  export_rank    Int?
+  defense_rank   Int?
+  tourism_rank   Int?
+  nuclear        Boolean?
+  articles       articles[]
+  newspapers     newspapers[]
+}
+
+model gradeTypes {
+  id       String     @id @db.Char(36)
+  type     String     @unique(map: "type") @db.VarChar(255)
+  articles articles[]
+}
+
+model newspapers {
+  id                    String     @id @db.Char(36)
+  name                  String     @db.VarChar(255)
+  link                  String?    @db.VarChar(255)
+  country_id            String     @db.Char(2)
+  monthly_readers       Int?
+  political_inclination String?    @db.VarChar(255)
+  basic_info            String?    @db.Text
+  logo                  String?    @db.Text
+  owner                 String?    @db.VarChar(255)
+  articles              articles[]
+  countries             countries  @relation(fields: [country_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "newspapers_ibfk_1")
+
+  @@index([country_id], map: "country_id")
+}
+
+model tags {
+  id          String        @id @db.Char(36)
+  name        String        @unique(map: "name") @db.VarChar(255)
+  articleTags articleTags[]
+}
